@@ -32,7 +32,10 @@ canvas{width:100%;display:block;border-radius:8px;background:#000}
 <div class="row" style="gap:6px;margin-top:10px"><label style="flex:0 0 80px;margin:0">Room</label><label style="margin:0">Guest name</label><span style="flex:0 0 38px"></span></div>
 <div id="rows" style="margin-top:4px"></div>
 <button class="o" id="add" style="margin-top:2px">+ Add another guest</button>
-<label>Heading</label><input id="head" value="Welcome Home">
+<label>Title on the video</label>
+<select id="hsel"><option>Welcome Home</option><option>Welcome Back Home</option><option value="">Custom…</option></select>
+<input id="head" value="Welcome Home" style="margin-top:6px">
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="shownm" checked> Show the guest name (untick for a VIP video with no name)</label>
 <label>File name starts with</label><input id="pre" value="AHB">
 <div class="hint">File name example: AHB - Welcome Home “Karen Andrea Delgado” Room 305.mp4</div>
 <div class="row"><div><label>Length (seconds)</label><select id="dur"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
@@ -67,9 +70,9 @@ var row=TW.slice(k*4,k*4+4),sum=row.reduce(function(a,b){return a+b},0),avail=W-
 row.forEach(function(wt,i){var n=k*4+i,w=wt/sum*avail,p=seg(t,.12*n,.12*n+.7);cx.save();cx.beginPath();cx.rect(x,sy,w,sh);cx.clip();cx.globalAlpha=p;cover(IM[n],x,sy,w,sh,z,(k?1:-1)*(1-p)*.05*H,FX[n],FY[n]);cx.restore();x+=w+gap});
 cx.restore()});
 cx.save();cx.translate(W/2,H/2);cx.rotate(-3*Math.PI/180);cx.textAlign='center';cx.textBaseline='middle';
-var hs=7.6*u,g2=1.2*u,ps=3.5*u,ph=ps+2.8*u,nm=(name||'').toUpperCase(),show=nm.length>0,total=show?hs+g2+ph:hs,top=-total/2,he=seg(t,1,1.8);
+var htxt=(head||'Welcome Home').toUpperCase(),hs=7.6*u;try{cx.letterSpacing=(.01*hs)+'px'}catch(e){}font('400',hs);var hw=cx.measureText(htxt).width;if(hw>.72*W)hs=hs*.72*W/hw;var g2=1.2*u,ps=3.5*u,ph=ps+2.8*u,nm=(name||'').toUpperCase(),show=nm.length>0,total=show?hs+g2+ph:hs,top=-total/2,he=seg(t,1,1.8);
 try{cx.letterSpacing=(.01*hs)+'px'}catch(e){}
-font('400',hs);cx.fillStyle='#fff';cx.globalAlpha=he;cx.fillText((show?head||'Welcome Home':'Welcome').toUpperCase(),0,top+hs/2+(1-he)*.03*H);
+font('400',hs);cx.fillStyle='#fff';cx.globalAlpha=he;cx.fillText(htxt,0,top+hs/2+(1-he)*.03*H);
 try{cx.letterSpacing='0px'}catch(e){}
 if(show){var pe=seg(t,1.8,2.6),fs=ps,maxw=.78*W-11.6*u,tw;font('700',fs);tw=cx.measureText(nm).width;
 while(tw>maxw&&fs>u){fs-=.1*u;font('700',fs);tw=cx.measureText(nm).width}
@@ -79,11 +82,11 @@ var s0=(t-3)%4;if(t>3&&t<90&&s0<1.2){var gx=-pw/2-ph+(s0/1.2)*(pw+2*ph);cx.save(
 cx.fillStyle='#fff';font('700',fs);cx.fillText(nm,0,0);cx.restore()}
 cx.restore();
 var lp=seg(t,2.4,3.2),lh=8.7*u,lw=LG.width/LG.height*lh;cx.globalAlpha=lp;cx.drawImage(LG,W-3.5*u-lw,.478*H,lw,lh);cx.globalAlpha=1}
-function addRow(r,n){var d=document.createElement('div');d.className='gr';var a=document.createElement('input');a.placeholder='Room';a.value=r||'';var b=document.createElement('input');b.placeholder='Guest name';b.value=n||'';var x=document.createElement('button');x.className='o';x.textContent='×';x.title='Remove';
+function addRow(r,n){var d=document.createElement('div');d.className='gr';var a=document.createElement('input');a.placeholder='Room';a.value=r||'';var b=document.createElement('input');b.placeholder='Guest name';b.value=n||'';b.disabled=!$('shownm').checked;b.style.opacity=$('shownm').checked?1:.45;var x=document.createElement('button');x.className='o';x.textContent='×';x.title='Remove';
 x.onclick=function(){if($('rows').children.length>1){d.remove();if(!playing&&!busy)still()}else{a.value='';b.value='';if(!playing&&!busy)still()}};
 b.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addRow();$('rows').lastChild.firstChild.focus()}});
 d.appendChild(a);d.appendChild(b);d.appendChild(x);$('rows').appendChild(d);return d}
-function guests(){var o=[];Array.prototype.forEach.call($('rows').children,function(d){var i=d.getElementsByTagName('input'),n=i[1].value.trim();if(n)o.push({room:i[0].value.trim(),name:n})});return o}
+function guests(){var o=[],sn=$('shownm').checked;Array.prototype.forEach.call($('rows').children,function(d){var i=d.getElementsByTagName('input'),r=i[0].value.trim(),n=i[1].value.trim();if(sn?n:r)o.push({room:r,name:sn?n:''})});return o}
 function still(){var g=guests()[0]||{name:''};draw(99,g.name,$('head').value.trim(),false)}
 function pickType(){var c=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];for(var i=0;i<c.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(c[i]))return c[i];return ''}
 function preview(){if(busy)return;playing=!playing;$('pv').textContent=playing?'Stop preview':'Preview';if(!playing){still();return}
@@ -91,11 +94,11 @@ var t0=performance.now(),g=guests()[0]||{name:''},d=+$('dur').value;(function f(
 function record(g,dur){return new Promise(function(res){var mt=pickType(),rec=new MediaRecorder(cv.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:W>=1920?8e6:5e6}:{}),ch=[],head=$('head').value.trim(),an=$('anim').checked,t0=performance.now();
 rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};rec.onstop=function(){res(new Blob(ch,{type:rec.mimeType||mt||'video/webm'}))};rec.start(250);
 (function f(){var t=(performance.now()-t0)/1000;draw(t,g.name,head,an);$('st').dataset.left=Math.max(0,Math.ceil(dur-t));if(t<dur+.3)requestAnimationFrame(f);else rec.stop()})()})}
-function save(blob,g){var ext=blob.type.indexOf('mp4')>-1?'mp4':'webm',cl=function(s){return String(s||'').replace(/[\\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()},pre=cl($('pre').value),hd=cl($('head').value)||'Welcome Home',base=(pre?pre+' - ':'')+hd+' \u201c'+cl(g.name)+'\u201d'+(g.room?' Room '+cl(g.room):''),fn=base+'.'+ext,u=URL.createObjectURL(blob),a=document.createElement('a');
+function save(blob,g){var ext=blob.type.indexOf('mp4')>-1?'mp4':'webm',cl=function(s){return String(s||'').replace(/[\\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()},pre=cl($('pre').value),hd=cl($('head').value)||'Welcome Home',base=(pre?pre+' - ':'')+hd+(g.name?' \u201c'+cl(g.name)+'\u201d':'')+(g.room?' Room '+cl(g.room):''),fn=base+'.'+ext,u=URL.createObjectURL(blob),a=document.createElement('a');
 a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);
 if($('done').className==='hint'){$('done').className='';$('done').textContent=''}
 var l=document.createElement('a');l.href=u;l.download=fn;l.textContent='⬇ '+fn+' ('+(blob.size/1048576).toFixed(1)+' MB)';$('done').appendChild(l)}
-async function make(){if(busy)return;var gs=guests();if(!gs.length){$('st').textContent='Type at least one guest name.';return}
+async function make(){if(busy)return;var gs=guests();if(!gs.length){$('st').textContent=$('shownm').checked?'Type at least one guest name.':'Type at least one room number.';return}
 if(!window.MediaRecorder){$('st').textContent='This browser cannot record video. Use Chrome or Edge.';return}
 playing=false;$('pv').textContent='Preview';busy=true;$('mk').disabled=true;$('pv').disabled=true;var d=+$('dur').value;
 for(var i=0;i<gs.length;i++){var iv=setInterval(function(){$('st').textContent='Recording '+(i+1)+' of '+gs.length+': '+gs[i].name+' ('+$('st').dataset.left+'s left)'},300);
@@ -103,7 +106,10 @@ var b=await record(gs[i],d);clearInterval(iv);save(b,gs[i])}
 busy=false;$('mk').disabled=false;$('pv').disabled=false;$('st').textContent='Done. '+gs.length+' video(s) saved to your Downloads folder.';still()}
 $('pv').onclick=preview;$('mk').onclick=make;
 $('rows').addEventListener('input',function(){if(!playing&&!busy)still()});$('add').onclick=function(){addRow();$('rows').lastChild.firstChild.focus()};
-['head','anim'].forEach(function(i){$(i).addEventListener('input',function(){if(!playing&&!busy)still()})});
+['head','anim','shownm'].forEach(function(i){$(i).addEventListener('input',function(){if(!playing&&!busy)still()})});
+$('hsel').onchange=function(){if($('hsel').value){$('head').value=$('hsel').value;if(!playing&&!busy)still()}else{$('head').focus()}};
+$('head').addEventListener('input',function(){var v=$('head').value.trim();$('hsel').value=['Welcome Home','Welcome Back Home'].indexOf(v)>-1?v:''});
+$('shownm').addEventListener('change',function(){var on=$('shownm').checked;Array.prototype.forEach.call($('rows').children,function(d){var n=d.getElementsByTagName('input')[1];n.disabled=!on;n.style.opacity=on?1:.45})});
 $('res').onchange=function(){setRes($('res').value);if(!playing)still()};
 var mt=pickType();$('fmt').textContent=mt?'Videos will be saved as '+(mt.indexOf('mp4')>-1?'MP4':'WebM')+' in this browser.':'This browser cannot record video. Use Chrome or Edge.';
 addRow('305','Karen Andrea Delgado');
